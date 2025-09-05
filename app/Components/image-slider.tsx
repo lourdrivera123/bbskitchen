@@ -200,7 +200,45 @@ const dishes = [
     description: "Ideally portioned meal that satisfies without overwhelming, perfect for any time of day.",
   },
 ];
- 
+
+// Function to create and play a pleasant button click sound
+const playButtonClickSound = () => {
+  try {
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    
+    // Create a pleasant "pop" sound with multiple tones
+    const createTone = (frequency: number, startTime: number, duration: number, volume: number) => {
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(frequency, startTime);
+      oscillator.type = 'sine';
+      
+      // Create a smooth envelope
+      gainNode.gain.setValueAtTime(0, startTime);
+      gainNode.gain.linearRampToValueAtTime(volume, startTime + 0.01);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+      
+      oscillator.start(startTime);
+      oscillator.stop(startTime + duration);
+    };
+    
+    const now = audioContext.currentTime;
+    
+    // Create a pleasant multi-tone click sound
+    createTone(800, now, 0.1, 0.1); // High tone
+    createTone(400, now + 0.02, 0.08, 0.15); // Mid tone
+    createTone(200, now + 0.04, 0.06, 0.1); // Low tone
+    
+  } catch (error) {
+    // Fallback for browsers that don't support Web Audio API
+    console.log('Web Audio API not supported');
+  }
+};
+
 export default function ImageSlider() {
   const sliderRef = useRef<HTMLUListElement>(null);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -229,6 +267,9 @@ export default function ImageSlider() {
 
   const selectRandomDish = () => {
     if (isAnimating || !sliderRef.current) return;
+    
+    // Play the button click sound
+    playButtonClickSound();
     
     setIsAnimating(true);
     const slider = sliderRef.current;
