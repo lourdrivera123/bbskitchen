@@ -204,7 +204,9 @@ const dishes = [
 // Function to create and play a pleasant button click sound
 const playButtonClickSound = () => {
   try {
-    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    // Properly type the webkit audio context
+    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const audioContext = new AudioContextClass();
     
     // Create a pleasant "pop" sound with multiple tones
     const createTone = (frequency: number, startTime: number, duration: number, volume: number) => {
